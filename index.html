@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>FIELDVERSE: Farm Tycoon Simulator</title>
+  <meta name="description" content="FIELDVERSE — game farming tycoon 3D isometrik. Build. Automate. Expand.">
+  <link rel="icon" href="public/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/styles/main.css">
+  <script type="importmap">
+    { "imports": { "three": "./src/vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="Dunia pertanian 3D"></canvas>
+
+    <div id="loading"><div class="loader-title">FIELDVERSE</div><div class="loader-sub">Menyiapkan ladang…</div></div>
+
+    <!-- MENU UTAMA -->
+    <section id="main-menu" hidden>
+      <div class="menu-inner">
+        <h1 class="logo">FIELDVERSE</h1>
+        <div class="logo-sub">Farm Tycoon Simulator</div>
+        <div class="tagline">BUILD. AUTOMATE. EXPAND.</div>
+        <div class="menu-col">
+          <button class="btn primary big" id="btn-continue" data-act="continue">Lanjutkan</button>
+          <button class="btn big" data-act="newgame">Permainan baru</button>
+          <button class="btn" data-act="howto">Cara bermain</button>
+          <button class="btn" data-act="settings">Pengaturan</button>
+        </div>
+        <p class="menu-foot">Progres tersimpan otomatis di browser ini. Tanaman tetap tumbuh saat kamu offline.</p>
+      </div>
+    </section>
+
+    <!-- HUD PERMAINAN -->
+    <div id="hud" hidden>
+      <header id="topbar">
+        <div class="brand">FIELDVERSE</div>
+        <div class="stat money" title="Saldo · angka kecil = arus kas operasional per menit (tanpa investasi bangunan/riset)"><span class="lbl">Saldo</span><b id="hud-money">F$ 0</b><small id="hud-rate">+F$ 0/mnt</small></div>
+        <div class="stat level" title="Level & pengalaman"><span class="badge" id="hud-level">1</span><div class="mini"><div class="bar"><div class="bar-fill" id="hud-xpbar"></div></div><small id="hud-xp">0 XP</small></div></div>
+        <div class="stat storage" title="Kapasitas gudang" data-act="panel" data-a="inventory"><span class="lbl">Gudang</span><b id="hud-storage">0/0</b><div class="bar"><div class="bar-fill" id="hud-storagebar"></div></div></div>
+        <div class="stat" title="Pekerja / tempat tinggal" data-act="panel" data-a="workers"><span class="lbl">Pekerja</span><b id="hud-workers">0/0</b></div>
+        <div class="stat stage" title="Tahap perusahaan" data-act="panel" data-a="goals"><span class="lbl">Tahap</span><b id="hud-stage">Lahan Kecil</b></div>
+        <div class="speed" role="group" aria-label="Kecepatan">
+          <button data-act="speed" data-a="0" title="Jeda (Spasi)">II</button>
+          <button data-act="speed" data-a="1" title="Normal (1)">1×</button>
+          <button data-act="speed" data-a="2" title="Cepat (2)">2×</button>
+          <button data-act="speed" data-a="3" title="Sangat cepat (3)">3×</button>
+        </div>
+        <button class="menu-btn" data-act="pause" title="Menu (Esc)">☰</button>
+      </header>
+
+      <nav id="toolbar" aria-label="Alat">
+        <button data-act="tool" data-a="select" class="on" title="Pilih objek"><i>👆</i><span>Pilih</span></button>
+        <button data-act="tool" data-a="build" title="Bangun (B)"><i>🏗️</i><span>Bangun</span></button>
+        <button data-act="tool" data-a="plant" title="Tanam"><i>🌱</i><span>Tanam</span></button>
+        <button data-act="tool" data-a="harvest" title="Panen (H)"><i>🧺</i><span>Panen</span></button>
+        <button data-act="tool" data-a="remove" title="Hapus"><i>🗑️</i><span>Hapus</span></button>
+        <hr>
+        <button data-act="panel" data-a="inventory"><i>📦</i><span>Gudang</span></button>
+        <button data-act="panel" data-a="market"><i>🏪</i><span>Pasar</span></button>
+        <button data-act="panel" data-a="workers"><i>👷</i><span>Pekerja</span></button>
+        <button data-act="panel" data-a="production"><i>🏭</i><span>Produksi</span></button>
+        <button data-act="panel" data-a="research"><i>🔬</i><span>Riset</span></button>
+        <button data-act="panel" data-a="contracts"><i>📜</i><span>Kontrak</span></button>
+        <button data-act="panel" data-a="expansion"><i>🗺️</i><span>Wilayah</span></button>
+        <button data-act="panel" data-a="efficiency"><i>📊</i><span>Efisiensi</span></button>
+        <button data-act="panel" data-a="goals"><i>🎯</i><span>Misi</span></button>
+      </nav>
+
+      <div id="goal-card"></div>
+      <div id="alerts"><button id="alerts-btn" data-act="toggleAlerts">✓ Lancar</button><div id="alerts-list" hidden></div></div>
+      <aside id="panel" hidden><div class="panel-head"><h2 id="panel-title"></h2><button class="x" data-act="closePanel" aria-label="Tutup panel">✕</button></div><div id="panel-body"></div></aside>
+      <aside id="inspector" hidden></aside>
+      <div id="hint" hidden></div>
+      <div id="mgr-bar" aria-label="Farm Manager">
+        <button id="mgr-carry" data-act="mgrDeposit" hidden></button>
+        <button data-act="mgrSelect" title="Pilih & ikuti Farm Manager"><i>🧑‍🌾</i><span>Manajer</span></button>
+        <button id="mgr-follow" data-act="follow" title="Kamera ikuti Manajer (C)"><i>🎥</i><span>Ikuti</span></button>
+        <button id="mgr-act" data-act="mgrAct" title="Interaksi (F)"><i>✋</i><span>Aksi</span></button>
+      </div>
+    </div>
+
+    <div id="toasts" aria-live="polite"></div>
+    <div id="modal" hidden></div>
+    <div id="fps" hidden></div>
+    <noscript><div class="fatal">FIELDVERSE membutuhkan JavaScript.</div></noscript>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
